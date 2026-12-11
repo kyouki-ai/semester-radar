@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester Radar · Карта нагрузки</title>
+<style>
+:root{color-scheme:dark;--base:#10151d;--card:#18212d;--line:#303d50;--text:#f4f6fb;--mute:#aab8ca;--mint:#73e6bc;--amber:#ffd398}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 87% 1%,#1d3c3a,transparent 33rem),var(--base);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,100%);margin:auto;padding:clamp(20px,5vw,68px)}
+header{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:26px}
+.kicker{letter-spacing:.15em;font-size:.73rem;font-weight:800;color:var(--mint)}
+h1{font-size:clamp(2.5rem,8vw,5.5rem);letter-spacing:-.08em;line-height:1;margin:.55rem 0 1rem}
+h2{font-size:1.35rem;margin:0 0 .75rem;letter-spacing:-.025em}
+p,small,footer{color:var(--mute)}
+p{max-width:65ch;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:34px}
+.metric,article,.risk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 17px}
+.metric b{display:block;font-size:clamp(1.35rem,4vw,2.4rem);line-height:1.05;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.metric small{display:block;margin-top:8px}.risk i,.warm b{color:var(--amber)}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:start}
+.dayhead,.toolbar,li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toolbar{margin:0 0 16px;flex-wrap:wrap;justify-content:start}select{font:inherit;background:var(--base);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;max-width:100%}
+article{margin-bottom:10px}progress{width:100%;height:8px;display:block;margin:.65rem 0 .25rem;accent-color:var(--mint)}
+ul{list-style:none;padding:0;margin:0}li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li:last-child{border-bottom:0}li[hidden]{display:none}
+i{font-style:normal;flex:none;color:var(--mint);font-variant-numeric:tabular-nums;font-size:.9rem}
+footer{padding-top:25px;font-size:.84rem}
+@media(max-width:720px){.metrics{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">SEMESTER RADAR · ПЛАН С {{START}}</div>
+<h1>Карта нагрузки</h1><p>Что успевает к дедлайну и где нужен запас. Расписание рассчитано из списка задач и дневного бюджета времени.</p></header>
+<section class="metrics" aria-label="Итог">
+<div class="metric"><b>{{NEED}}</b><small>минут работы всего</small></div>
+<div class="metric"><b>{{USED}}</b><small>минут в плане</small></div>
+<div class="metric warm"><b>{{LEFT}}</b><small>минут вне плана</small></div>
+<div class="metric warm"><b>{{COUNT}}</b><small>задач с остатком</small></div>
+</section>
+<div class="toolbar"><label for="subject">Предмет:</label>
+<select id="subject"><option value="">Все предметы</option>{{OPTIONS}}</select>
+<small id="filter-note" aria-live="polite">Итоговые цифры учитывают все предметы.</small></div>
+<div class="layout"><section><h2>План по дням</h2>{{DAYS}}</section>
+<section><h2>Риски и остатки</h2><div class="risk"><ul>{{RISKS}}</ul></div></section></div>
+<footer>Доступное время считается в минутах. Календарь не назначает часы начала и не переносит работу за дедлайн.</footer></main>
+<script>
+const selector = document.querySelector('#subject');
+const rows = [...document.querySelectorAll('li[data-subject]')];
+const note = document.querySelector('#filter-note');
+selector.addEventListener('change', () => {
+  for (const row of rows) row.hidden = !!selector.value && row.dataset.subject !== selector.value;
+  const shown = rows.filter(row => !row.hidden).length;
+  note.textContent = selector.value ? 'Показано записей: ' + shown + '. Итоги по всем предметам.'
+                                   : 'Итоговые цифры учитывают все предметы.';
+});
+</script></body></html>
