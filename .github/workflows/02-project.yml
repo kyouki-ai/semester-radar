@@ -1,0 +1,33 @@
+name: Project CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    name: Generate the semester report from CSV
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build HTML, schedule CSV, metrics JSON, and traceability manifest
+        run: python radar.py --start 2026-12-13 --out result --revision "$GITHUB_SHA"
+      - name: Summarize the result
+        run: |
+          echo '### Semester Radar' >> "$GITHUB_STEP_SUMMARY"
+          python -c "import json; from radar import summary; need, used, left, count = summary(json.load(open('result/plan.json'))); print(f'Requested: **{need} min** · Scheduled: **{used} min** · Unplanned: **{left} min** across **{count} tasks**')" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download the semester-radar artifact and open report.html.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the generated report
+        uses: actions/upload-artifact@v6
+        with:
+          name: semester-radar
+          path: result/
+          if-no-files-found: error
+          retention-days: 30
